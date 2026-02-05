@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="{{ url_for('static', filename='js/test.js') }}"></script>
+    <title>{% block title %} {% endblock title %} -My TODO</title>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="/">MyTodo</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item active">
+                    <a class="nav-link" href="/">Home <span class="sr-only">(current)</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="about_us">About Us</a>
+                </li>
+            </ul>
+            <form class="form-inline my-2 my-lg-0">
+                <input class="form-control mr-sm-2" type="search" placeholder="Search by Title" id="searchInput"
+                    aria-label="Search">
+                <button class="btn btn-outline-dark my-2 my-sm-0" id="clearSearch" type="button">Search</button>
+                <span class="ml-2" id="searchCount"></span>
+            </form>
+        </div>
+    </nav>
+    {% block body %}
+
+    {% endblock body %}
+
+    <script>
+        // debounce function
+        function debounce(func, delay) {
+            let timer;
+            return function () {
+                clearTimeout(timer);
+                timer = setTimeout(() => func.apply(this, arguments), delay);
+            };
+        }
+
+        function highlightText(text, query) {
+            if (!query) return text;
+            const regex = new RegExp(`(${query})`, 'gi');
+            // darker highlight color
+            return text.replace(regex, '<mark style="background-color: #ffc107; color: black;">$1</mark>');
+        }
+
+
+        function searchTodos() {
+            const searchValue = document.getElementById("searchInput").value.toLowerCase();
+            const rows = document.getElementsByClassName("todo-row");
+            let visibleCount = 0;
+
+            for (let i = 0; i < rows.length; i++) {
+                const titleCell = rows[i].getElementsByClassName("todo-title")[0];
+                const originalText = titleCell.getAttribute("data-original") || titleCell.innerText;
+
+                if (!titleCell.getAttribute("data-original")) {
+                    titleCell.setAttribute("data-original", originalText);
+                }
+
+                if (originalText.toLowerCase().includes(searchValue)) {
+                    rows[i].style.display = "";
+                    titleCell.innerHTML = highlightText(originalText, searchValue);
+                    visibleCount++;
+                } else {
+                    rows[i].style.display = "none";
+                    titleCell.innerHTML = originalText; // remove highlight
+                }
+            }
+
+            // update counter
+            document.getElementById("searchCount").innerText = visibleCount + " result(s) found";
+        }
+
+        // attach debounced search
+        document.getElementById("searchInput").addEventListener("keyup", debounce(searchTodos, 300));
+
+        // clear button
+        document.getElementById("clearSearch").addEventListener("click", function () {
+            document.getElementById("searchInput").value = "";
+            searchTodos();
+        });
+    </script>
+
+</body>
+
+</html>
